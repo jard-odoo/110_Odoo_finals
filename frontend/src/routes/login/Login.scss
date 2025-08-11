@@ -1,0 +1,114 @@
+.login-page {
+  min-height: 100vh;
+  background: #F7F7F8; /* very light background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container {
+  background: #fff; /* pure white for subtlety */
+  padding: 36px 28px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(58, 16, 120, 0.1); /* very light purple shadow */
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-header h2 {
+  margin: 0 0 20px;
+  color: #4E31AA; /* medium purple */
+  font-weight: 600;
+  text-align: center;
+  font-size: 1.8rem;
+  letter-spacing: 0.04em;
+}
+
+.error-message {
+  background-color: #F7F7F8;
+  color: #4E31AA;
+  border: 1px solid #4E31AA;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.login-form .form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: #3A1078; /* dark purple */
+  opacity: 0.8;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid #CCC;
+  border-radius: 6px;
+  font-size: 1rem;
+  color: #3A1078;
+  background-color: #FAFAFA;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #3795BD; /* blue */
+  background-color: #fff;
+  box-shadow: 0 0 4px #3795BDaa;
+}
+
+.submit-btn {
+  width: 100%;
+  background-color: #3A1078; /* fallback */
+  background: linear-gradient(to right, #3A1078, #3795BD, #3A1078);
+  color: #F7F7F8;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background-color: #3A1078;
+}
+
+.submit-btn:disabled {
+  background-color: #A394C7;
+  cursor: not-allowed;
+}
+
+.form-links {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.form-links .link {
+  color: #3795BD;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.form-links .link:hover {
+  color: #4E31AA;
+}

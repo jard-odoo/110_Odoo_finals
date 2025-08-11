@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-// import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
 import './Login.scss';
 
 const Login = () => {
@@ -8,11 +8,19 @@ const Login = () => {
     email: '',
     password: ''
   });
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   
-  // const { login } = useAuth();
   const navigate = useNavigate();
+  const { login, isAuthenticated } = useAuth();
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleChange = (e) => {
     setFormData({
@@ -26,20 +34,53 @@ const Login = () => {
     setError('');
     setLoading(true);
 
-    // try {
-    //   const result = await login(formData.email, formData.password);
-      
-    //   if (result.success) {
-    //     navigate('/dashboard');
-    //   } else {
-    //     setError(result.message);
-    //   }
-    // } catch (error) {
-    //   setError('Login failed. Please try again.');
-    // } finally {
-    //   setLoading(false);
-    // }
-  };
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email, password: formData.password })
+      });
+      const result = await response.json();
+
+      if (response.ok && result?.accessToken) {
+        login(result.accessToken);
+        navigate('/', { replace: true });
+      } else {
+        setError(result?.message || 'Invalid credentials');
+      }
+    } catch (err) {
+      setError('Login failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setError('');
+  //   setLoading(true);
+
+  //     try {
+  //       const result = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/login`, {
+  //         method: 'POST',
+  //         headers: {
+  //           'Content-Type': 'application/json'
+  //         },
+  //         body: JSON.stringify({email: formData.email, password: formData.password})
+  //       })
+
+  //       if (result.success) {
+  //         login(result.accessToken)
+  //         navigate('/'); 
+  //       } else {
+  //         setError(result.message);
+  //       }
+
+  //     } catch (error) {
+  //       setError('Login failed. Please try again.');
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  // };
 
   return (
     <div className="login-page">

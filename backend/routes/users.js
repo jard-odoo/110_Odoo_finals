@@ -3,7 +3,15 @@ var router = express.Router();
 
 /* GET users listing. */
 router.get('/', function(req, res, next) {
-  res.send('respond with a resource');
+  const items = [{ abd: 'somedata' }];
+  const limit = req.query.limit || items.length;
+
+  res.status(200).json({
+      success: true,
+      data: items,
+      count: items.length,
+      requestedLimit: limit
+    });
 });
 
 module.exports = router;

@@ -1,19 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-// import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
 import './Register.scss';
 
 const Register = () => {
   const [formData, setFormData] = useState({
     username: '',
     email: '',
-    password: ''
+    password: '',
+    phonenumber: '',
+    confirmPassword: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   
-  // const { register } = useAuth();
+  const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleChange = (e) => {
     setFormData({
@@ -27,19 +36,39 @@ const Register = () => {
     setError('');
     setLoading(true);
 
-    // try {
-    //   const result = await register(formData.username, formData.email, formData.password);
-      
-    //   if (result.success) {
-    //     navigate('/dashboard');
-    //   } else {
-    //     setError(result.message);
-    //   }
-    // } catch (error) {
-    //   setError('Registration failed. Please try again.');
-    // } finally {
-    //   setLoading(false);
-    // }
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BASE_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: formData.username,
+          email: formData.email,
+          password: formData.password,
+          phonenumber: formData.phonenumber,
+        })
+      });
+      const result = await response.json();
+      if (response.ok) {
+        if (result?.accessToken) {
+          login(result.accessToken);
+          navigate('/', { replace: true });
+        } else {
+          navigate('/login', { replace: true });
+        }
+      } else {
+        setError(result?.message || 'Registration failed');
+      }
+    } catch (err) {
+      setError('Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -86,6 +115,21 @@ const Register = () => {
                   required
                 />
               </div>
+
+              <div className="form-group">
+                <label htmlFor="phonenumber" className="form-label">
+                  Phone Number
+                </label>
+                <input
+                  type="text"
+                  className="form-input"
+                  id="phonenumber"
+                  name="phonenumber"
+                  value={formData.phonenumber}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
               
               <div className="form-group">
                 <label htmlFor="password" className="form-label">
@@ -104,6 +148,21 @@ const Register = () => {
                 <div className="form-text">
                   Password must be at least 6 characters long.
                 </div>
+              </div>
+              <div className="form-group">
+                 <label htmlFor="confirmPassword" className="form-label">
+                  Confirm Password
+                </label>
+                <input
+                  type="password"
+                  className="form-input"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                  minLength="6"
+                />
               </div>
               
               <button 

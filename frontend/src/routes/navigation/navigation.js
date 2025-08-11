@@ -1,31 +1,83 @@
-import { Fragment, useState } from 'react';
-import {  Outlet, Link } from 'react-router-dom';
-// import { ReactComponent as CrwnLogo } from '../../assets/crown.svg';
+import { Fragment, useState, useEffect } from 'react';
+import { Outlet, Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 
 import './navigation.styles.scss';
 
-
 const Navigation = () => {
   const [Active, setActive] = useState(false);
+  const { isAuthenticated, logout, user } = useAuth();
+  const navigate = useNavigate();
+
+  // Handle logout and navigation
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
+
+  const handleLogout = () => {
+    try {
+      logout();
+      // The useEffect will handle navigation automatically
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Fallback navigation
+      navigate('/login', { replace: true });
+    }
+  };
 
   return (
     <Fragment>
-      <nav className={`navigation  ${Active ? 'active':''}`}>
-        <Link className={`logo-container  ${Active ? 'active':''}`} to='/' style={{ color: 'inherit', textDecoration: 'inherit'}}>
+      <nav className={`navigation ${Active ? 'active' : ''}`}>
+        <Link className={`logo-container ${Active ? 'active' : ''}`} to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
           🏠
         </Link>
-        <div className={`nav-links-container  ${Active ? 'active':''}`}>
-            <Link className='nav-link' to='/' style={{color: 'inherit', textDecoration: 'inherit'}}>
-                Home
-            </Link>
-            <Link className='nav-link' to='/sign-in' style={{color: 'inherit', textDecoration: 'inherit'}}>
-                Sign In
-            </Link>
-            <Link className='nav-link' to='/register' style={{color: 'inherit', textDecoration: 'inherit'}}>
+        
+        <div className={`nav-links-container ${Active ? 'active' : ''}`}>
+          {isAuthenticated ? (
+            <>
+              <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
+                Dashboard
+              </Link>
+              <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
+                Rental
+              </Link>
+              <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
+                Order
+              </Link>
+              <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
+                Product
+              </Link>
+              <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
+                Reporting
+              </Link>
+              <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
+                Setting
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link className='nav-link' to='/login' style={{ color: 'inherit', textDecoration: 'inherit' }}>
+                Login
+              </Link>
+              <Link className='nav-link' to='/register' style={{ color: 'inherit', textDecoration: 'inherit' }}>
                 Register
-            </Link>
+              </Link>
+            </>
+          )}
         </div>
-        <div class={`ham-menu ${Active ? 'active':''}`} onClick={() => {setActive(!Active)}}>
+
+        {isAuthenticated && (
+          <div className={`auth-container ${Active ? 'active' : ''}`}>
+            <span className='user-email'>{user?.email}</span>
+            <button className='logout-btn' onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
+        )}
+
+        <div className={`ham-menu ${Active ? 'active' : ''}`} onClick={() => { setActive(!Active) }}>
           <span></span>
           <span></span>
           <span></span>
@@ -33,40 +85,8 @@ const Navigation = () => {
       </nav>
       <Outlet />
     </Fragment>
-    // <Fragment>
-    //   <div className={`nav-links-container  ${Active ? 'active':''}`}>
-    //     <Link className='nav-link' to='/' style={{color: 'inherit', textDecoration: 'inherit'}}>
-    //       Home
-    //     </Link>
-    //     <Link className='nav-link' to='/item/add' style={{color: 'inherit', textDecoration: 'inherit'}}>
-    //       Add New
-    //     </Link>
-    //     <Link className='nav-link' to='/sign-in' style={{color: 'inherit', textDecoration: 'inherit'}}>
-    //       SIGN IN
-    //     </Link>
-    //   </div>
-       
-    //   {/* <nav className='navigation'> */}
-    //     {/* <Link className='logo-container' to='/' style={{ color: 'inherit', textDecoration: 'inherit'}}>
-    //         💁
-    //     </Link> */}
-    //     {/* <div className='nav-links-container'>
-    //       <span></span>
-    //       <span></span>
-    //       <span></span>
-    //     </div>
-    //   </nav> */}
-    //   <nav>
-        // <div class={`ham-menu ${Active ? 'active':''}`} onClick={() => {setActive(!Active)}}>
-        //   <span></span>
-        //   <span></span>
-        //   <span></span>
-        // </div>
-    //   </nav>
-
-    // </Fragment>
   );
-}
+};
 
 
 export default Navigation;

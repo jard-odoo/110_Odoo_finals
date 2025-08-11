@@ -3,7 +3,15 @@ var router = express.Router();
 
 /* GET home page. */
 router.get('/', function(req, res, next) {
-  res.render('index', { title: 'Express' });
+  const items = [{ abd: 'somedata' }];
+  const limit = req.query.limit || items.length;
+
+  res.status(200).json({
+      success: true,
+      data: items,
+      count: items.length,
+      requestedLimit: limit
+    });
 });
 
 module.exports = router;
