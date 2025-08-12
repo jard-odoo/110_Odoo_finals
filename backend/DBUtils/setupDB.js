@@ -17,3 +17,14 @@ const createDBConnection = () => {
 }
 
 module.exports = createDBConnection;
+
+
+
+
+//   DB.destroy()
+//   .then(() => {
+//     console.log('Knex connection pool destroyed.');
+//   })
+//   .catch(err => {
+//     console.error('Error destroying Knex connection pool:', err);
+//   });

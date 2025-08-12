@@ -14,4 +14,9 @@ router.get('/', function(req, res, next) {
     });
 });
 
+router.get('/dashboard', function(req, res, next) {
+  const user = req.user;
+  DB('users').where('id','=',req.user.id).select('*');
+});
+
 module.exports = router;

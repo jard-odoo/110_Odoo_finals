@@ -43,7 +43,7 @@ const Navigation = () => {
               <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
                 Rental
               </Link>
-              <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
+              <Link className='nav-link' to='/order/1' style={{ color: 'inherit', textDecoration: 'inherit' }}>
                 Order
               </Link>
               <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>

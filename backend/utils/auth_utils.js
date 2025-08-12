@@ -8,7 +8,8 @@ dotenv.config();
 
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
-  const token = authHeader?.split(' ')[1] || authHeader || null;
+  const [bearer, token] = authHeader.split(' ');
+
 
   if (!token) return next(createError(401, 'Token missing'));
 

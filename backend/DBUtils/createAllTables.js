@@ -1,11 +1,14 @@
+const populateAllTables = require('./populateAllTables')
+
 async function setupUsersTable(knex) {
   const exists = await knex.schema.hasTable('users');
   if (!exists) {
     await knex.schema.createTable('users', table => {
       table.increments('id').primary();
       table.string('email').unique().notNullable();
+      // table.integer("product_id").unsigned().references("id").inTable("product").onDelete("CASCADE");
       table.string('password').notNullable(); // store bcrypt hash here
-      table.integer('phonenumber');
+      table.string('phonenumber');
       table.enu('type', ['customer', 'end_user']).notNullable().defaultTo('customer');
       table.boolean('isActive').defaultTo(true);
       table.timestamps(true, true); // created_at, updated_at
@@ -21,10 +24,14 @@ async function setupProductTable(knex) {
   if (!exists) {
     await knex.schema.createTable('product', table => {
       table.increments('id').primary();
+      table.string('name');
       table.string('description');
+      table.integer("user_id").unsigned().references("id").inTable("users").onDelete("CASCADE");
+      table.integer('rentals_id').unsigned().references("id").inTable('rentals').onDelete("CASCADE");
       table.enu('units', ['hrs', 'days', 'months']).notNullable().defaultTo('days');
       table.integer('duration').defaultTo(0);
       table.boolean('avaialable').defaultTo(true);
+      table.string('category').defaultTo('apliance');
     });
     console.log('Product table created');
   } else {
@@ -45,6 +52,61 @@ async function setupContractTable(knex) {
   } else {
     console.log('Contract table already exists');
   }
+}
+
+async function setupCustomersTable(knex) {
+  await knex.schema.createTable("customers", (table) => {
+    table.increments("id").primary();
+    table.string("name").notNullable();
+    table.string("email").unique().notNullable();
+    table.string("phone").notNullable();
+    table.text("address").notNullable();
+    table.timestamps(true, true); // created_at, updated_at
+  });
+}
+
+async function setupRentalsTable(knex) {
+    await knex.schema.createTable("rentals", (table) => {
+    table.increments("id").primary();
+    table.integer("customer_id").unsigned().references("id").inTable("customers").onDelete("CASCADE");
+    // table.integer("product_id").unsigned().references("id").inTable("product").onDelete("CASCADE");
+    table.date("start_date").notNullable();
+    table.date("end_date").notNullable();
+    table.decimal("total_amount", 10, 2).notNullable();
+    table.enum("status", ["active", "completed", "cancelled"]).defaultTo("active");
+    table.timestamps(true, true);
+  });
+}
+
+async function setupPaymentsTable(knex) {
+  // Payments Table
+  await knex.schema.createTable("payments", (table) => {
+    table.increments("id").primary();
+    table.integer("rental_id").unsigned().references("id").inTable("rentals").onDelete("CASCADE");
+    table.decimal("amount", 10, 2).notNullable();
+    table.enum("payment_method", ["cash", "card", "online"]).notNullable();
+    table.timestamp("payment_date").defaultTo(knex.fn.now());
+    table.timestamps(true, true);
+  });
+}
+
+async function setupOrdersTable(knex) {
+  // Payments Table
+  await knex.schema.createTable("orders", (table) => {
+    table.increments("id").primary();
+    table.integer("customer_id").unsigned().references("id").inTable("customers").onDelete("CASCADE");
+    // table.decimal("amount", 10, 2).notNullable();
+    table.timestamp('Expiration');
+    table.timestamp('orderdate').defaultTo(knex.fn.now());
+    table.integer('priceList');
+    table.timestamp("period_start");
+    table.timestamp("period_end");
+    table.integer("duration");
+    table.unique(['id']);
+    // table.enum("payment_method", ["cash", "card", "online"]).notNullable();
+    // table.timestamp("payment_date").defaultTo(knex.fn.now());
+    table.timestamps(true, true);
+  });
 }
 
 
@@ -74,17 +136,32 @@ await knex.schema.alterTable('tableB', table => {
 */
 
 const removeALlTables = async (knex) => {
-  await knex.schema.dropTableIfExists('users');
+  // await knex.schema.dropTableIfExists('users');
+  await knex.raw('DROP TABLE IF EXISTS "users" CASCADE');
   await knex.schema.dropTableIfExists('product');
   await knex.schema.dropTableIfExists('contract');
+  // await knex.schema.dropTableIfExists('customers');
+  await knex.raw('DROP TABLE IF EXISTS "customers" CASCADE');
+  // await knex.schema.dropTableIfExists('rentals');
+  await knex.raw('DROP TABLE IF EXISTS "rentals" CASCADE');
+  await knex.schema.dropTableIfExists('payments');
+  await knex.schema.dropTableIfExists('orders');
 }
 
 const createAllTables = async () => {
-  // await removeALlTables(DB);
+  await removeALlTables(DB);
 
+
+    await setupContractTable(DB);
+    await setupCustomersTable(DB);
+    await setupRentalsTable(DB);
     await setupUsersTable(DB);
     await setupProductTable(DB);
-    await setupContractTable(DB);
+    await setupPaymentsTable(DB);
+
+    await setupOrdersTable(DB);
+
+    await populateAllTables(DB);
 }
 
 module.exports =  createAllTables;

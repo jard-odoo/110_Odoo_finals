@@ -9,6 +9,7 @@ var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var productRouter = require('./routes/product');
 var authRouter = require('./routes/auth');
+const orderRouter = require('./routes/order');
 
 const createDBConnection = require('./DBUtils/setupDB');
 const createAllTables = require('./DBUtils/createAllTables')
@@ -58,6 +59,7 @@ app.use(authenticateToken);
 
 app.use('/', indexRouter);
 app.use('/product', productRouter);
+app.use('/order', orderRouter);
 app.use('/users', usersRouter);
 
 

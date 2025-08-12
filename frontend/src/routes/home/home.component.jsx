@@ -3,8 +3,9 @@
 
 import SearchBar from "../../components/searchBar/searchbar.component";
 
-import MyAnalyticsDashboard from '../../components/analyticsDashboard/analyticsDashboard.component'
+import MyAnalyticsBar from '../../components/analyticsDashboard/analyticsBar.component'
 
+import TopCard from '../../components/TopCard/TopCard.component'
 
 // const baseUrl = process.env.REACT_APP_BASE_URL;
 
@@ -14,7 +15,8 @@ const Home = () => {
   return (
     <div className="Home">
       <SearchBar/>
-      <MyAnalyticsDashboard/>
+      <MyAnalyticsBar/>
+      <TopCard/>
     </div >
     );
 };
