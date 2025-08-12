@@ -102,6 +102,7 @@ async function setupOrdersTable(knex) {
     table.timestamp("period_start");
     table.timestamp("period_end");
     table.integer("duration");
+    table.specificType('products', 'integer[]');
     table.unique(['id']);
     // table.enum("payment_method", ["cash", "card", "online"]).notNullable();
     // table.timestamp("payment_date").defaultTo(knex.fn.now());

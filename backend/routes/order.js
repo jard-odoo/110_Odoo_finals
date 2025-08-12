@@ -1,28 +1,38 @@
 var express = require('express');
-const { param } = require('.');
 var router = express.Router();
 
-router.get('/:id', async function(req, res, next) {
-  const id = req.params.id;
+router.get('/', async function(req, res, next) {
   // const items = await DB.transaction( async (trx) => await trx('product').select('*'));
-  const order = await DB.transaction( async (trx) => await 
+  const topProductcategories = await DB.transaction( async (trx) => await 
+  // trx('users')
+  //   .rightJoin('product', 'users.id', 'product.user_id')
+  //   .where('users.email', req.user.email)
+  //   .countDistinct('product.id as ordered')
+  //   .groupBy('product.category').select('name','ordered')
+  trx('users')
+  .rightJoin('product', 'users.id', 'product.user_id')
+  .where('users.email', req.user.email)
+  .select('product.category', 'product.name') // non-aggregated columns
+  .countDistinct('product.id as ordered')     // aggregated column
+  .groupBy('product.category', 'product.name')
 
-  trx('orders')
-  .where('id', id)
+  // trx('users').rightJoin('product','users.id','=','user_id').where('email', '=', req.user.email).count('distinct product.id as ordered').groupBy('category')
   );
+  const topProducts = topProductcategories;
+  const topCustomers = topProductcategories;
   res.status(200).json({
       success: true,
-      data: order,
+      data: {topProductcategories, topProducts,topCustomers },
       // count: topProductcategories.length
     });
 });
 
-// router.put('/', async function (req, res, next) {
-//   const product = req.body;
-//   await DB.transaction( async (trn) =>('product').insert(product));
-//   res.status(200).json({
-//     success: true
-//   })
-// })
+router.put('/', async function (req, res, next) {
+  const product = req.body;
+  await DB.transaction( async (trn) =>('product').insert(product));
+  res.status(200).json({
+    success: true
+  })
+})
 
 module.exports = router;

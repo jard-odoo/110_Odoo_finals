@@ -217,6 +217,7 @@ const sampleOrders = [
       priceList: 10,
       period_start: new Date("Aug 13, 2025"),
       period_end: new Date("Aug 16, 2025"),
+      products: [2, 3, 4],
       duration: 3
     }
 ]

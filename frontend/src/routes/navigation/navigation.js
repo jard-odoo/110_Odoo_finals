@@ -55,6 +55,14 @@ const Navigation = () => {
               <Link className='nav-link' to='/' style={{ color: 'inherit', textDecoration: 'inherit' }}>
                 Setting
               </Link>
+               {isAuthenticated && (
+                <div className={`auth-container ${Active ? 'active' : ''}`}>
+                  <span className='user-email'>{user?.email}</span>
+                  <button className='logout-btn' onClick={handleLogout}>
+                    Logout
+                  </button>
+                </div>
+              )}
             </>
           ) : (
             <>
@@ -64,18 +72,19 @@ const Navigation = () => {
               <Link className='nav-link' to='/register' style={{ color: 'inherit', textDecoration: 'inherit' }}>
                 Register
               </Link>
+                    {isAuthenticated && (
+                <div className={`auth-container ${Active ? 'active' : ''}`}>
+                  <span className='user-email'>{user?.email}</span>
+                  <button className='logout-btn' onClick={handleLogout}>
+                    Logout
+                  </button>
+                </div>
+              )}
             </>
           )}
         </div>
 
-        {isAuthenticated && (
-          <div className={`auth-container ${Active ? 'active' : ''}`}>
-            <span className='user-email'>{user?.email}</span>
-            <button className='logout-btn' onClick={handleLogout}>
-              Logout
-            </button>
-          </div>
-        )}
+       
 
         <div className={`ham-menu ${Active ? 'active' : ''}`} onClick={() => { setActive(!Active) }}>
           <span></span>
